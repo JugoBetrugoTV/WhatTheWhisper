@@ -13,16 +13,19 @@ jobs:
   release:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
 
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
 
       - name: Tag, TOC files and Core/Namespace.lua agree; Wago ID present
         run: python -I Tools/check_version.py "${GITHUB_REF_NAME}" --wago
+
+      - name: Manifests, TOC files and locales
+        run: python -I Tools/check_structure.py
 
       - name: Lua syntax (Lua 5.1, like the game)
         run: |

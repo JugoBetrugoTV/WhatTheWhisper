@@ -25,7 +25,8 @@ Releases are built by GitHub Actions:
 2. Add a `## vX.Y.Z` section to `CHANGELOG.md`.
 3. Push a tag `vX.Y.Z`.
 
-The workflow checks that tag, TOC files and `Core/Namespace.lua` agree, checks the Lua syntax, packages
+The workflow checks that tag, TOC files and `Core/Namespace.lua` agree, checks manifests and locales
+(`Tools/check_structure.py`, also runs on every push) and the Lua syntax, packages
 the addon (`.pkgmeta`) and uploads it to GitHub and Wago. One-time setup: the repository secret
 `WAGO_API_TOKEN` (Wago → account → API keys) and the project ID in `## X-Wago-ID:` in every TOC file.
 

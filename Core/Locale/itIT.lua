@@ -451,4 +451,205 @@ ns.RegisterLocale("itIT", {
 	["New whispers open"] = "I nuovi sussurri si aprono",
 	["In the messenger"] = "Nel messenger",
 	["In their own window"] = "In una finestra propria",
+	["Sent"] = "Inviato",
+	["Send again"] = "Invia di nuovo",
+	["aka"] = "alias",
+	["Could not add %s as a friend. Type /friend %s in the chat box instead."] =
+		"Impossibile aggiungere %s agli amici. Scrivi invece /friend %s nella chat.",
+	["%s is offline, or no character has that name."] =
+		"%s non è in linea, oppure nessun personaggio ha quel nome.",
+	["More"] = "Altro",
+	["Next match"] = "Risultato successivo",
+	["Previous match"] = "Risultato precedente",
+	["Also close the game's whisper tab"] = "Chiudi anche la scheda sussurri del gioco",
+	["Closing a conversation here also closes the game's own chat tab for that person."] =
+		"Chiudere qui una conversazione chiude anche la scheda chat del gioco per quella persona.",
+	["Opening the messenger"] = "Apertura del messenger",
+	["While the messenger is open, a new whisper takes you to its conversation. Off: it waits in the list."] =
+		"Con il messenger aperto, un nuovo sussurro ti porta alla sua conversazione. Spento: resta in attesa nella lista.",
+	["Names"] = "Nomi",
+	["Automatic: only for players from another realm."] = "Automatico: solo per giocatori di un altro reame.",
+	["Whispers"] = "Sussurri",
+	["Conversation list"] = "Lista conversazioni",
+	["How tall each row in the list is."] = "Quanto è alta ogni riga della lista.",
+	["Time and date"] = "Ora e data",
+	["Pointing at a message still shows when it was sent."] =
+		"Passando sopra un messaggio si vede comunque quando è arrivato.",
+	["Clock"] = "Orologio",
+	["Date format"] = "Formato data",
+	["For the date lines in a conversation and older entries in the list."] =
+		"Per le righe di data in una conversazione e le voci più vecchie nella lista.",
+	["Read and delivered"] = "Letto e consegnato",
+	["Opening a conversation marks it as read. Off: it stays unread until you mark it yourself."] =
+		"Aprire una conversazione la segna come letta. Spento: resta non letta finché non la segni tu.",
+	["Sidebar: every conversation in a list. Tabbed: a tab for each open one. Hybrid: both."] =
+		"Barra laterale: tutte le conversazioni in una lista. Schede: una scheda per ogni conversazione aperta. Ibrida: entrambe.",
+	["Off: only conversations you open yourself get a tab."] =
+		"Spento: solo le conversazioni che apri tu hanno una scheda.",
+	["Read tabs nobody has written in for that long. Pinned ones stay."] =
+		"Schede lette in cui nessuno scrive da così tanto. Quelle fissate restano.",
+	["Conversation windows dragged close to another window line up with it."] =
+		"Le finestre di conversazione trascinate vicino a un'altra finestra si allineano a essa.",
+	["Where the messenger was and how large, kept across logins."] =
+		"Dove si trovava il messenger e quanto era grande, anche tra un accesso e l'altro.",
+	["Past this, the oldest messages go first."] =
+		"Oltre questo limite, i messaggi più vecchi vengono rimossi per primi.",
+	["Past this, the conversations quiet the longest go first. Pinned ones are kept."] =
+		"Oltre questo limite, le conversazioni inattive da più tempo vengono rimosse per prime. Quelle fissate restano.",
+	["Sound while the messenger is closed"] = "Suono a messenger chiuso",
+	["Sound while the messenger is open"] = "Suono a messenger aperto",
+	["For a whisper in a conversation you are not looking at."] =
+		"Per un sussurro in una conversazione che non stai guardando.",
+	["Sound when someone says your name"] = "Suono quando qualcuno dice il tuo nome",
+	["Comes before all the others, in group chats and channels too."] =
+		"Ha la precedenza su tutti gli altri, anche nelle chat di gruppo e nei canali.",
+	["Sound when a conversation window opens"] = "Suono all'apertura di una finestra di conversazione",
+	["One sound per conversation in this time, however many messages arrive."] =
+		"Un suono per conversazione in questo intervallo, per quanti messaggi arrivino.",
+	["Custom sound file"] = "File audio personale",
+	["Played by every sound set to Custom file. For example:"] =
+		"Usato da ogni suono impostato su «File personale». Per esempio:",
+	["A small card for a whisper you cannot see right now."] =
+		"Un piccolo riquadro per un sussurro che ora non vedi.",
+	["A card that stands for several messages says how many, as in (3)."] =
+		"Un riquadro che raccoglie più messaggi dice quanti sono, ad esempio (3).",
+	["Elsewhere"] = "Altrove",
+	["The unread count on the minimap button."] =
+		"Il numero di messaggi non letti sul pulsante della minimappa.",
+	["When a whisper arrives while the game is in the background."] =
+		"Quando arriva un sussurro mentre il gioco è in secondo piano.",
+	["Open when you send a whisper"] = "Apri quando invii un sussurro",
+	["A whisper sent from the default chat box, a macro or another addon brings up its conversation here. Off: it is still saved in the thread."] =
+		"Un sussurro inviato dalla chat normale, da una macro o da un altro addon apre qui la sua conversazione. Spento: viene comunque salvato nella cronologia.",
+	["Window layer"] = "Livello della finestra",
+	["Above the game's windows"] = "Sopra le finestre del gioco",
+	["Level with the game's windows"] = "Allo stesso livello delle finestre del gioco",
+	["When level with them, a bag or the character sheet opened afterwards covers the messenger until you click it."] =
+		"Allo stesso livello, una borsa o la scheda del personaggio aperte dopo coprono il messenger finché non ci fai clic.",
+	["Choose a picture..."] = "Scegli un'immagine…",
+	["Change picture..."] = "Cambia immagine…",
+	["Remove picture"] = "Rimuovi immagine",
+	["Choose a picture"] = "Scegli un'immagine",
+	["For %s. Only you see it."] = "Per %s. La vedi solo tu.",
+	["This client has no icons to choose from."] = "Questo client non ha icone da scegliere.",
+	["Use the default picture"] = "Usa l'immagine predefinita",
+	["Group chats and channels"] = "Chat di gruppo e canali",
+	["With other WhatTheWhisper users"] = "Con altri utenti di WhatTheWhisper",
+	["Stop zone alerts"] = "Basta avvisi di zona",
+	["Tell me when they change zone"] = "Avvisami quando cambia zona",
+	["%s is now in %s."] = "%s ora è in %s.",
+	["Has WhatTheWhisper"] = "Ha WhatTheWhisper",
+	["Message request"] = "Richiesta di messaggio",
+	["Accept"] = "Accetta",
+	["Whisper %s"] = "Sussurra a %s",
+	["Block %s..."] = "Blocca %s…",
+	["Channel spam"] = "Spam nei canali",
+	["Hide channel spam"] = "Nascondi lo spam nei canali",
+	["In the messenger and the game's chat"] = "Nel messenger e nella chat del gioco",
+	["Trade, General and other channels only. Whispers, guild, party and raid chat are never touched, and in Mythic+, boss fights and PvP nothing is hidden from the game's chat."] =
+		"Solo Commercio, Generale e altri canali. Sussurri e chat di gilda, gruppo e incursione non vengono mai toccati, e nelle Mitiche+, negli scontri con i boss e nel PvP non viene nascosto nulla dalla chat del gioco.",
+	["Sales and boosting"] = "Vendite e boost",
+	["Boosts, carries, gold and cheap services."] = "Boost, carry, oro e servizi a basso prezzo.",
+	["Guild recruitment"] = "Reclutamento gilde",
+	["Guilds and communities looking for members."] = "Gilde e community che cercano membri.",
+	["WTS, WTB and LFW"] = "WTS, WTB e LFW",
+	["Every buy and sell line. Trade chat is mostly these, so this one is off by default."] =
+		"Ogni riga di compravendita. La chat Commercio è fatta quasi solo di queste, quindi è spenta di base.",
+	["Link spam"] = "Spam di link",
+	["Lines made of four or more links, and the joke links that go round."] =
+		"Righe fatte di quattro o più link, e i link scherzosi che girano.",
+	["Also hide channel lines containing"] = "Nascondi anche le righe di canale che contengono",
+	["Words or phrases, separated by commas."] = "Parole o frasi, separate da virgole.",
+	["Group chats"] = "Chat di gruppo",
+	["Channels"] = "Canali",
+	["Channel"] = "Canale",
+	["Group chat"] = "Chat di gruppo",
+	["Party"] = "Gruppo",
+	["Raid"] = "Incursione",
+	["Instance"] = "Istanza",
+	["Officer"] = "Ufficiali",
+	["Party, raid, instance, guild and officer chat as threads of their own. They stay in the game's chat as well, and only make a sound when someone says your name."] =
+		"Chat di gruppo, incursione, istanza, gilda e ufficiali come conversazioni a sé. Restano anche nella chat del gioco e suonano solo quando qualcuno dice il tuo nome.",
+	["Trade, General, LookingForGroup and your own channels as threads. Counted as unread only when someone says your name."] =
+		"Commercio, Generale, CercaGruppo e i tuoi canali come conversazioni. Contano come non letti solo quando qualcuno dice il tuo nome.",
+	["typing..."] = "sta scrivendo…",
+	["Seen"] = "Visto",
+	["React"] = "Reagisci",
+	["Remove reaction"] = "Rimuovi reazione",
+	["Okay"] = true,
+	["Love"] = "Adoro",
+	["Haha"] = true,
+	["Wow"] = true,
+	["Sad"] = "Triste",
+	["Fire"] = "Fuoco",
+	["Talk to WhatTheWhisper on the other end"] = "Parla con WhatTheWhisper dall'altra parte",
+	["Reactions, typing and Seen, with people who also run this addon. Never sent to anyone else."] =
+		"Reazioni, «sta scrivendo» e «Visto» con chi usa anche questo addon. Mai inviato a nessun altro.",
+	["Typing indicator"] = "Indicatore di scrittura",
+	["Show when they are typing, and let them see when you are."] =
+		"Mostra quando stanno scrivendo e fai vedere quando scrivi tu.",
+	["Read receipts"] = "Conferme di lettura",
+	["Show Seen under your message, and let them see when you have read theirs."] =
+		"Mostra «Visto» sotto il tuo messaggio e fai vedere quando hai letto i loro.",
+	["Reply"] = "Rispondi",
+	["Cancel reply"] = "Annulla risposta",
+	["Requests"] = "Richieste",
+	["Request"] = "Richiesta",
+	["Accept request"] = "Accetta richiesta",
+	["Blocked"] = "Bloccato",
+	["Unblock"] = "Sblocca",
+	["Block..."] = "Blocca…",
+	["Block for a day"] = "Blocca per un giorno",
+	["Block for a week"] = "Blocca per una settimana",
+	["Block for good"] = "Blocca per sempre",
+	["Message requests"] = "Richieste di messaggio",
+	["A first whisper from a stranger waits silently under Requests until you accept it or reply. Friends, guildmates and Battle.net friends are never held."] =
+		"Il primo sussurro di uno sconosciuto attende in silenzio in Richieste finché non lo accetti o rispondi. Amici, compagni di gilda e amici Battle.net non vengono mai trattenuti.",
+	["Blocked players"] = "Giocatori bloccati",
+	["Unblock everyone"] = "Sblocca tutti",
+	["Stop online alerts"] = "Basta avvisi di connessione",
+	["Tell me when they come online"] = "Avvisami quando si connette",
+	["%s is now online."] = "%s ora è in linea.",
+	["Zone in the list"] = "Zona nella lista",
+	["Where friends and guildmates are, beside their name."] =
+		"Dove si trovano amici e compagni di gilda, accanto al loro nome.",
+	["Note"] = "Nota",
+	["Add a note"] = "Aggiungi una nota",
+	["Edit note"] = "Modifica nota",
+	["Remove note"] = "Rimuovi nota",
+	["Only you can see this"] = "Lo vedi solo tu",
+	["Attach to the minimap"] = "Aggancia alla minimappa",
+	["Place anywhere on screen"] = "Posiziona ovunque sullo schermo",
+	["Button position"] = "Posizione del pulsante",
+	["On the minimap"] = "Sulla minimappa",
+	["Anywhere on screen"] = "Ovunque sullo schermo",
+	["Drag the button to move it. Off the minimap it can go anywhere."] =
+		"Trascina il pulsante per spostarlo. Staccato dalla minimappa può andare ovunque.",
+	["WhatTheWhisper is still loading. Try again in a moment."] =
+		"WhatTheWhisper si sta ancora caricando. Riprova tra un attimo.",
+	["Done"] = "Fatto",
+	["Select several"] = "Seleziona più",
+	["Select all"] = "Seleziona tutto",
+	["Select none"] = "Deseleziona tutto",
+	["Delete (%d)"] = "Elimina (%d)",
+	["Delete %d conversations?"] = "Eliminare %d conversazioni?",
+	["This removes %d conversations and their %d stored messages. Nicknames are kept. It cannot be undone."] =
+		"Verranno rimosse %d conversazioni e i loro %d messaggi salvati. I soprannomi restano. Non si può annullare.",
+	["Jump to latest"] = "Vai al più recente",
+	["New messages"] = "Nuovi messaggi",
+	["Save as quick reply"] = "Salva come risposta rapida",
+	["Saved as a quick reply."] = "Salvato come risposta rapida.",
+	["That is already one of your quick replies."] = "È già una delle tue risposte rapide.",
+	["Your quick replies are full. Remove one first."] =
+		"Le tue risposte rapide sono piene. Rimuovine prima una.",
+	["Delete message"] = "Elimina messaggio",
+	["The message is removed from your history. It is not removed for %s."] =
+		"Il messaggio viene rimosso dalla tua cronologia. Per %s non viene rimosso.",
+	["Nicknames"] = "Soprannomi",
+	["After the name"] = "Dopo il nome",
+	["Before the name"] = "Prima del nome",
+	["Instead of the name"] = "Al posto del nome",
+	["How the list and the conversation header show a nickname you gave someone. With \"Instead of the name\", pointing at their picture in the header still says who it is."] =
+		"Come la lista e l'intestazione della conversazione mostrano un soprannome che hai dato. Con «Al posto del nome», passando sopra la sua immagine nell'intestazione si vede comunque chi è.",
+	["Battle.net friend"] = "Amico Battle.net",
 })
