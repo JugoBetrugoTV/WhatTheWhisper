@@ -1,0 +1,15 @@
+package-as: WhatTheWhisper
+
+# Release notes of the tagged version only (written by Tools/release_notes.py in the release workflow);
+# the full history stays in CHANGELOG.md in the repository.
+manual-changelog:
+  filename: RELEASE_NOTES.md
+  markup-type: markdown
+
+ignore:
+  - Tools
+  - dist
+  - .github
+  - CHANGELOG.md
+  - DESIGN.md
+  - README.md

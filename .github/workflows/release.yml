@@ -1,0 +1,40 @@
+name: Release
+
+# Push a tag like v1.0.1 -> checks, package, GitHub release, Wago.io upload.
+# Needs the repository secret WAGO_API_TOKEN and `## X-Wago-ID:` filled in every TOC file.
+# There is no CurseForge upload: no CF_API_KEY, no X-Curse-Project-ID.
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Tag, TOC files and Core/Namespace.lua agree; Wago ID present
+        run: python -I Tools/check_version.py "${GITHUB_REF_NAME}" --wago
+
+      - name: Lua syntax (Lua 5.1, like the game)
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq lua5.1
+          find . -name '*.lua' -not -path './.git/*' -print0 | xargs -0 -n 50 luac5.1 -p
+
+      - name: Release notes for this version
+        run: python -I Tools/release_notes.py "${GITHUB_REF_NAME}"
+
+      - name: Package and upload
+        uses: BigWigsMods/packager@v2
+        env:
+          GITHUB_OAUTH: ${{ secrets.GITHUB_TOKEN }}
+          WAGO_API_TOKEN: ${{ secrets.WAGO_API_TOKEN }}

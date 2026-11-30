@@ -1,0 +1,21 @@
+name: Checks
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python -I Tools/check_version.py
+      - name: Lua syntax (Lua 5.1, like the game)
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq lua5.1
+          find . -name '*.lua' -not -path './.git/*' -print0 | xargs -0 -n 50 luac5.1 -p
+      - run: python -I Tools/build_zip.py
