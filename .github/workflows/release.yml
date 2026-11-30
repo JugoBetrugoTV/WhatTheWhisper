@@ -2,7 +2,6 @@ name: Release
 
 # Push a tag like v1.0.1 -> checks, package, GitHub release, Wago.io upload.
 # Needs the repository secret WAGO_API_TOKEN and `## X-Wago-ID:` filled in every TOC file.
-# There is no CurseForge upload: no CF_API_KEY, no X-Curse-Project-ID.
 on:
   push:
     tags: ["v*"]
