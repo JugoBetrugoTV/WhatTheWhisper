@@ -6,7 +6,8 @@ notifications. Runs on Retail, Mists, TBC, Vanilla and World of Warcraft: Foreve
 ## Download
 
 WhatTheWhisper is distributed on **[Wago Addons](https://addons.wago.io)** (install and update it with
-the Wago app) and as a zip on the **GitHub releases page** of this repository.
+the Wago app), in **[WowUp](https://wowup.io)** (Get Addons, via the WowUp Hub) and as a zip on the
+**GitHub releases page** of this repository.
 
 Manual install:
 
@@ -31,3 +32,11 @@ the addon (`.pkgmeta`) and uploads it to GitHub and Wago. One-time setup: the re
 `WAGO_API_TOKEN` (Wago → account → API keys) and the project ID in `## X-Wago-ID:` in every TOC file.
 
 `python Tools/build_zip.py` builds the same zip by hand into `dist/`.
+
+### WowUp Hub
+
+The WowUp Hub lists the addon from its GitHub releases; no extra upload is needed. It reads the zip
+and the packager's `release.json` from each release, the repository topics for the category, the
+social preview image as icon (`.github/social-preview.png`, set by hand under Settings → Social
+preview) and the images in `.previews/` of the tagged commit as screenshots (`.previews` is left
+out of the zip).

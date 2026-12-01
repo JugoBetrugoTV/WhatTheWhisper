@@ -10,6 +10,7 @@ ignore:
   - Tools
   - dist
   - .github
+  - .previews
   - CHANGELOG.md
   - DESIGN.md
   - README.md
