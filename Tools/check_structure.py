@@ -8,6 +8,7 @@ Checks:
   - every TOC loads files that exist; the Forever (Camelot) TOC stays on a 1.60.x interface
   - locales: every L["..."] the code uses exists in enUS, every locale has every enUS key and no
     stale ones, no duplicates, and the same %s / %d placeholders in the same order as the key
+  - the metrics table in DESIGN.md has the numbers Core/Namespace.lua has
 
 Lua syntax is checked separately with luac5.1 in CI. Stdlib only. Exits 1 on any problem.
 """
@@ -117,6 +118,19 @@ for path in sorted(glob.glob("Core/Locale/*.lua")):
     for k, v in values.items():
         if specs(k) != specs(v) and not re.search(r"%\d\$", v):
             problem("%s: placeholders differ for %s" % (name, k))
+
+# Design metrics --------------------------------------------------------------
+code = open("Core/Namespace.lua", encoding="utf-8").read()
+metrics = 0
+design = open("DESIGN.md", encoding="utf-8").read()
+table = re.search(r"^### 1\.2 Metrics$(.*?)^#{2,3} ", design, re.M | re.S)
+for name, px in re.findall(r"^\| `([A-Z_0-9]+)`\s*\| (\d+)\s*\|", table.group(1) if table else "", re.M):
+    metrics += 1
+    m = re.search(r"^\s*%s\s*=\s*(\d+)\s*," % name, code, re.M)
+    if not m or m.group(1) != px:
+        problem("DESIGN.md says %s is %s, Core/Namespace.lua says %s" % (name, px, m and m.group(1)))
+if not metrics:
+    problem("no metrics table found in DESIGN.md")
 
 print("%d manifest files, %d TOC files, %d enUS keys: %s"
       % (len(loaded), len(tocs), len(en), "ok" if not problems else "%d problems" % len(problems)))

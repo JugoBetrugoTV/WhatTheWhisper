@@ -93,7 +93,7 @@ Separation between columns is a **1 physical-pixel hairline** at `borderSubtle`,
 
 ### 1.2 Metrics
 
-Every row below is checked against `Core/Namespace.lua` by `Tools/test/check_structure.py`.
+Every row below is checked against `Core/Namespace.lua` by `Tools/check_structure.py`.
 A number here that the code does not have fails the build.
 
 | Constant                 | px   | Notes |

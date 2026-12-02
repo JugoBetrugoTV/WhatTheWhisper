@@ -3,7 +3,7 @@
 ## Notes: A modern messenger for whispers: one thread per player, with history, search, popouts and notifications.
 ## Notes-deDE: Ein moderner Messenger für Flüsternachrichten: ein Verlauf pro Spieler, mit History, Suche, Popouts und Benachrichtigungen.
 ## Author: WhatTheWhisper
-## Version: 1.0.1
+## Version: 1.0.2
 ## X-Flavor: Mists
 ## X-Category: Chat & Communication
 ## X-Wago-ID: 96d0rq6O

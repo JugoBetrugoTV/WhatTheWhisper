@@ -266,8 +266,13 @@ function History.Append(conv, message)
 	local list = conv.messages
 	list[#list + 1] = message
 	History.Trim(list, setting("maxPerConversation"))
-	if conv.record then
-		conv.record.t = message[MSG_TS]
+	local rec = conv.record
+	if rec then
+		rec.t = max(rec.t or 0, message[MSG_TS])
+		-- Pruning can take the record of a thread that is still open out of the
+		-- store. Written to again, it is wanted again -- without this, everything
+		-- said in it from here on was gone at logout.
+		if charStore and charStore.conv[conv.id] == nil then charStore.conv[conv.id] = rec end
 	end
 end
 
@@ -287,8 +292,8 @@ end
 
 -- Drops messages older than the retention window and conversations that are
 -- empty or beyond the conversation cap. Runs at login and when the retention
--- setting changes; never on a message event.
-function History.Prune()
+-- setting changes; never on a message event. `leaving` is the one at logout.
+function History.Prune(leaving)
 	if not charStore then return 0, 0 end
 	local conv = charStore.conv
 	local cutoff = retentionCutoff()
@@ -346,9 +351,12 @@ function History.Prune()
 		end
 	end
 
-	-- Empty, unpinned records carry no value.
+	-- Empty, unpinned records carry no value -- unless the thread is open right
+	-- now, when a pin or a draft may be about to be written to it.
+	local CM = not leaving and ns.ConversationManager or nil
 	for id, rec in pairs(conv) do
-		if (not rec.msgs or #rec.msgs == 0) and not rec.p and not rec.dr then
+		if (not rec.msgs or #rec.msgs == 0) and not rec.p and not rec.dr
+			and not (CM and CM.Get(id)) then
 			conv[id] = nil
 			removedConversations = removedConversations + 1
 		end

@@ -71,16 +71,49 @@ local function takePending(id, text)
 	return nil
 end
 
+-- How long an echo is held back before it counts as proof that somebody is
+-- there. The error, when there is one, arrives within a moment of the echo.
+local ECHO_GRACE = 1.5
+
+-- Messages the server has just echoed, whose error may still be on its way.
+local echoed = {}
+
+local function noteEchoed(id, msg)
+	local now = GetTime()
+	for i = #echoed, 1, -1 do
+		if now - echoed[i].at > ECHO_GRACE then table.remove(echoed, i) end
+	end
+	if msg then echoed[#echoed + 1] = { id = id, msg = msg, at = now } end
+end
+
+local function markFailed(id, msg)
+	if not msg then return end
+	msg[MSG_STATUS] = ns.SEND_FAILED
+	local conv = CM.Get(id)
+	if conv then ns.Bus.Fire(ns.EV.MESSAGE_UPDATED, conv, msg) end
+end
+
+-- The message one "no player named" line is about, marked as not delivered.
+-- First one that was echoed a moment ago: where the client echoes before the
+-- error, that is the one being answered, and failing a message still waiting
+-- for its own echo instead left that echo with nothing to match -- it was taken
+-- for a whisper sent elsewhere and added a second time, as delivered. Otherwise
+-- the oldest one waiting: the server answers in the order they were sent.
 local function failPendingFor(id)
-	for i = #pending, 1, -1 do
+	local now = GetTime()
+	for i = #echoed, 1, -1 do
+		local entry = echoed[i]
+		if entry.id == id and now - entry.at <= ECHO_GRACE then
+			table.remove(echoed, i)
+			markFailed(id, entry.msg)
+			return true
+		end
+	end
+	for i = 1, #pending do
 		local entry = pending[i]
 		if entry.id == id then
 			table.remove(pending, i)
-			if entry.msg then
-				entry.msg[MSG_STATUS] = ns.SEND_FAILED
-				local conv = CM.Get(id)
-				if conv then ns.Bus.Fire(ns.EV.MESSAGE_UPDATED, conv, entry.msg) end
-			end
+			markFailed(id, entry.msg)
 			return true
 		end
 	end
@@ -101,23 +134,24 @@ local function resolvePending(id, text)
 	local entry = takePending(id, text)
 	if entry and entry.msg then
 		entry.msg[MSG_STATUS] = ns.SEND_OK
+		noteEchoed(id, entry.msg)
 		if conv then ns.Bus.Fire(ns.EV.MESSAGE_UPDATED, conv, entry.msg) end
-		-- The server took it, so they are online: a safe moment to say hello.
-		if ns.Comm then ns.Comm.Hello(id) end
 		return true
 	end
 	if not conv then return false end
 	local index, msg = CM.FindPendingOutgoing(conv, text)
 	if index and (Compat.GetServerTime() - (msg[ns.MSG_TS] or 0)) <= 60 then
 		CM.UpdateMessageStatus(conv, index, ns.SEND_OK)
+		noteEchoed(id, msg)
 		return true
 	end
 	return false
 end
 
+-- As a word of its own: a player called Ana is not being talked to by "banana".
 local function isMention(text)
 	if not myName or not text then return false end
-	return ns.Text.Contains(text, myName)
+	return ns.Text.ContainsWord(text, myName)
 end
 ChatEvents.IsMention = isMention
 
@@ -289,6 +323,7 @@ local function onWhisper(text, sender, _, _, _, flags, _, _, _, _, lineID, guid)
 	end
 
 	local kind = ns.MSG_WHISPER
+	flags = Compat.ReadableText(flags)
 	if flags == "GM" or flags == "DEV" then kind = ns.MSG_SYSTEM end
 
 	-- They just wrote, so they are online. This is the only presence source
@@ -317,19 +352,21 @@ local function onWhisper(text, sender, _, _, _, flags, _, _, _, _, lineID, guid)
 	return true
 end
 
--- How long an echo is held back before it counts as proof that somebody is
--- there. The error, when there is one, arrives within a moment of the echo.
-local ECHO_GRACE = 1.5
-
 local function noteEchoPresence(id)
 	-- Whatever the server said about this name before is over: they have just
 	-- accepted a whisper. If the error does follow, it sets this again.
 	local conv = CM.Get(id)
 	if conv then conv.notFound = nil end
+	-- One that was held back says they were there then, not that they are now.
+	if replayTimestamp then return end
 	ns.Anim.After(ECHO_GRACE, function()
 		local current = CM.Get(id)
 		if current and current.notFound then return end
 		PlayerInfo.NoteActivity(id)
+		-- Nothing contradicted the echo, so they are online: a safe moment to say
+		-- hello. Any earlier, and a hello to somebody offline is a second "no
+		-- player named" in the chat frame.
+		if ns.Comm then ns.Comm.Hello(id) end
 	end)
 end
 
@@ -356,6 +393,7 @@ local function onWhisperInform(text, target, _, _, _, _, _, _, _, _, _, guid)
 	local msg = CM.AddMessage(id, ns.DIR_OUT, text, ns.MSG_WHISPER, replayTimestamp,
 		ns.SEND_OK)
 	if not msg then return false end
+	noteEchoed(id, msg)
 	if ns.Setting("messages.openOnSend") then
 		aftermath("UI.EnsureConversationOpen", ns.UI.EnsureConversationOpen, id, true)
 	end
@@ -464,7 +502,7 @@ local function onFriendPresence(text)
 	end
 	if not name or name == "" then return end
 	-- The online form carries the name inside a player link.
-	name = name:gsub("|H.-|h", ""):gsub("|h", ""):gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", "")
+	name = ns.Text.StripColors((name:gsub("|H.-|h", ""):gsub("|h", "")))
 	name = name:gsub("^%[", ""):gsub("%]$", "")
 	if name == "" then return end
 	local id = Compat.PlayerID(name)
@@ -564,9 +602,14 @@ local function onSystem(text)
 	-- queue is tried first, and if it has nothing left, the message the echo
 	-- already marked as delivered is corrected. Without the second half the
 	-- player is shown a perfectly ordinary sent message that never arrived.
-	if not failPendingFor(id) then
+	--
+	-- Unless it was never about a message: "typing" and "Seen" go to the same
+	-- name, and one sent to somebody who has just logged off gets the same
+	-- answer. Their last message did arrive, and must not be marked otherwise.
+	if not failPendingFor(id) and not (ns.Comm and ns.Comm.SentRecently(id)) then
 		CM.FailLastOutgoing(conv, NOT_FOUND_WINDOW)
 	end
+	if ns.Comm then ns.Comm.NoteGone(id) end
 
 	Debug.Log("events", "server reports no player named %s", id)
 	conv.notFound = true

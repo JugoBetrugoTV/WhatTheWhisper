@@ -136,10 +136,17 @@ local PRESENCE_TTL = 180
 function PlayerInfo.NoteActivity(fullName)
 	if not fullName then return end
 	local e = entry(fullName, true)
-	local wasOnline = e.online
+	-- What was on screen, not what was stored: an answer that has expired shows
+	-- no dot, and being online again is a change.
+	local wasOnline = PlayerInfo.IsOnline(fullName)
+	-- A friend or guildmate the client already reports as online stays on that
+	-- answer, which is kept up to date. Replaced by this one, it ran out after
+	-- three minutes and the dot went with it.
+	if not (wasOnline and LIVE_SOURCES[e.presenceSource]) then
+		e.presenceSource = "message"
+	end
 	e.online = true
 	e.presenceAt = time()
-	e.presenceSource = "message"
 	e.lastSeen = e.presenceAt
 	if not wasOnline then changed(fullName) end
 end

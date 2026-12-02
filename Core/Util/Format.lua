@@ -70,9 +70,18 @@ end
 local function dayStart(ts)
 	local t = date("*t", usable(ts))
 	t.hour, t.min, t.sec = 0, 0, 0
+	-- Midnight's own, not this moment's: on the day the clocks change the two
+	-- differ, and one day came out as two.
+	t.isdst = nil
 	return time(t)
 end
 Format.DayStart = dayStart
+
+-- Midnight of the day before the one starting at `start`. Not a fixed number of
+-- seconds earlier: a day with a clock change is 23 or 25 hours long.
+local function dayBefore(start)
+	return dayStart(start - DAY / 2)
+end
 
 function Format.IsSameDay(a, b)
 	return dayStart(a) == dayStart(b)
@@ -112,7 +121,7 @@ function Format.DayLabel(ts)
 	local today = dayStart(time())
 	local that = dayStart(ts)
 	if that == today then return L["Today"] end
-	if that == today - DAY then return L["Yesterday"] end
+	if that == dayBefore(today) then return L["Yesterday"] end
 	if that > today - 6 * DAY then return weekdayName(ts) end
 	return Format.ShortDate(ts)
 end
@@ -142,7 +151,7 @@ function Format.ListStamp(ts)
 	local today = dayStart(time())
 	local that = dayStart(ts)
 	if that == today then return Format.Clock(ts) end
-	if that == today - DAY then return L["Yesterday"] end
+	if that == dayBefore(today) then return L["Yesterday"] end
 	if that > today - 6 * DAY then
 		local name = weekdayName(ts)
 		return ns.Text.Sub(name, 1, 3)

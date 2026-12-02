@@ -28,8 +28,11 @@ Export.FORMATS = {
 	{ id = "csv",      label = L["CSV"] },
 }
 
-local function senderName(conv, direction)
-	if direction == ns.DIR_OUT then return L["You"] end
+local function senderName(conv, msg)
+	if msg[MSG_DIR] == ns.DIR_OUT then return L["You"] end
+	-- In a group chat it is whoever said it, not the name of the chat.
+	local sender = msg[ns.MSG_SENDER]
+	if conv.isGroup and type(sender) == "string" then return Compat.ShortName(sender) end
 	return conv.name or Compat.ShortName(conv.id)
 end
 
@@ -61,7 +64,7 @@ writers.text = function(conv, messages)
 			out[#out + 1] = format("--- %s ---", Format.DayLabel(m[MSG_TS]))
 		end
 		out[#out + 1] = format("[%s] %s: %s",
-			Format.Clock(m[MSG_TS]), senderName(conv, m[MSG_DIR]), clean(body(m)))
+			Format.Clock(m[MSG_TS]), senderName(conv, m), clean(body(m)))
 	end
 	return concat(out, "\n")
 end
@@ -80,7 +83,7 @@ writers.markdown = function(conv, messages)
 			out[#out + 1] = format("### %s", Format.DayLabel(m[MSG_TS]))
 		end
 		out[#out + 1] = format("**%s** `%s`  ",
-			senderName(conv, m[MSG_DIR]), Format.Clock(m[MSG_TS]))
+			senderName(conv, m), Format.Clock(m[MSG_TS]))
 		out[#out + 1] = clean(body(m))
 		out[#out + 1] = ""
 	end
@@ -94,7 +97,7 @@ writers.bbcode = function(conv, messages)
 	for i = 1, #messages do
 		local m = messages[i]
 		out[#out + 1] = format("[b][%s] %s:[/b] %s",
-			Format.Clock(m[MSG_TS]), senderName(conv, m[MSG_DIR]), clean(body(m)))
+			Format.Clock(m[MSG_TS]), senderName(conv, m), clean(body(m)))
 	end
 	out[#out + 1] = "[/quote]"
 	return concat(out, "\n")
@@ -108,7 +111,7 @@ writers.csv = function(conv, messages)
 		out[#out + 1] = format('%d,"%s",%s,"%s","%s"',
 			m[MSG_TS], Format.ExportStamp(m[MSG_TS]),
 			m[MSG_DIR] == ns.DIR_OUT and "out" or "in",
-			gsub(senderName(conv, m[MSG_DIR]), '"', '""'), cell)
+			gsub(senderName(conv, m), '"', '""'), cell)
 	end
 	return concat(out, "\n")
 end
@@ -139,12 +142,12 @@ end
 function Export.Message(conv, msg, formatID)
 	if not msg then return "" end
 	if formatID == "bbcode" then
-		return format("[b]%s[/b] %s", senderName(conv, msg[MSG_DIR]), clean(body(msg)))
+		return format("[b]%s[/b] %s", senderName(conv, msg), clean(body(msg)))
 	elseif formatID == "markdown" then
-		return format("**%s** %s", senderName(conv, msg[MSG_DIR]), clean(body(msg)))
+		return format("**%s** %s", senderName(conv, msg), clean(body(msg)))
 	end
 	return format("[%s] %s: %s",
-		Format.Clock(msg[MSG_TS]), senderName(conv, msg[MSG_DIR]), clean(body(msg)))
+		Format.Clock(msg[MSG_TS]), senderName(conv, msg), clean(body(msg)))
 end
 
 function Export.PlainMessage(msg)

@@ -80,7 +80,11 @@ local APPLY = {
 		ns.History.ApplyRetention()
 		ns.UI.RefreshAll()
 	end,
-	["history"] = function() ns.History.Prune() end,
+	-- No entry for the two history limits on purpose. Their sliders set a value for
+	-- every step they are dragged over, and for every turn of the wheel while the
+	-- page is scrolled past them; pruning on each one threw history away on the way
+	-- to the number that was meant. The limits are applied at logout, and to a
+	-- thread when its next message arrives.
 	["messages"] = function() ns.UI.RefreshAll() end,
 	["notifications.position"] = function() ns.Toast.Relayout() end,
 	-- Switching toasts off takes the "Move" row away, so a sample still being

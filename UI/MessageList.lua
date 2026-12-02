@@ -1304,10 +1304,14 @@ function ML:OnMessageAdded(conv, msg, index)
 	-- What the player just said is where they are looking, wherever in the thread
 	-- they had scrolled to: it is not a new message for them to be told about.
 	local follow = self:IsAtBottom(8) or outgoing
-	if outgoing and self.unreadMsg then
+	-- A layout entry is a position in the thread. A long thread is cut back from
+	-- the front now and then as a message arrives, and then every position moved.
+	local last = self.lastBubbleEntry
+	local moved = (last and last.index or 0) ~= index - 1
+	if (outgoing and self.unreadMsg) or moved then
 		-- They answered, so everything above the answer has been read. The rebuild
 		-- that takes the line out already has this message in it.
-		self.unreadMsg = nil
+		if outgoing then self.unreadMsg = nil end
 		self:Rebuild(true)
 	else
 		self:AppendEntries(index, self.maxContentW or (self:MaxBubbleWidth() - ns.SZ.BUBBLE_PAD_X * 2))

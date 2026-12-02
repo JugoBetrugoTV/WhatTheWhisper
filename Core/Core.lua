@@ -127,7 +127,7 @@ end
 function addon:OnLogout()
 	if not self.started then return end
 	-- Trim before the SavedVariables file is written rather than after it is read.
-	ns.History.Prune()
+	ns.History.Prune(true)
 	for _, conv in pairs(ns.ConversationManager.All()) do
 		if conv.record then ns.History.WriteMeta(conv) end
 	end
@@ -320,11 +320,19 @@ end
 function ns.BindingReply()
 	local CM = ns.ConversationManager
 	local ordered = CM.Ordered()
-	local target
+	-- By time, not by place in the list, where the pinned ones come first. People
+	-- before group chats, and never a thread the filter caught.
+	local target, best
 	for i = 1, #ordered do
-		if ordered[i].unread > 0 then target = ordered[i] break end
+		local conv = ordered[i]
+		if not conv.filtered then
+			local rank = (conv.unread > 0 and 2 or 0) + (conv.isGroup and 0 or 1)
+			if not target or rank > best
+				or (rank == best and conv.lastActivity > target.lastActivity) then
+				target, best = conv, rank
+			end
+		end
 	end
-	target = target or ordered[1]
 	if not target then
 		ns.UI.Show()
 		return

@@ -105,12 +105,13 @@ function Migrations.Repair(history)
 		else
 			if ensureTable(store, "conv") then repaired = repaired + 1 end
 			for id, record in pairs(store.conv) do
+				-- A draft is text or nothing.
+				if type(record) == "table" and record.dr ~= nil and type(record.dr) ~= "string" then
+					record.dr = nil
+					repaired = repaired + 1
+				end
 				if type(record) ~= "table" then
 					store.conv[id] = nil
-					repaired = repaired + 1
-				elseif record.dr ~= nil and type(record.dr) ~= "string" then
-					-- A draft is text or nothing.
-					record.dr = nil
 					repaired = repaired + 1
 				elseif type(record.msgs) ~= "table" then
 					if record.msgs ~= nil then repaired = repaired + 1 end

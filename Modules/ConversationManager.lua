@@ -181,7 +181,12 @@ function CM.LoadPersisted()
 			-- reveal is simply not offered for anything from before the reload.
 			for i = 1, #rec.msgs do
 				local msg = rec.msgs[i]
-				if type(msg) == "table" then msg[ns.MSG_LINE] = nil end
+				if type(msg) == "table" then
+					msg[ns.MSG_LINE] = nil
+					-- Nobody is waiting for this one's answer any more. "Sent" is
+					-- what is known about it; a late echo can still upgrade it.
+					if msg[MSG_STATUS] == ns.SEND_PENDING then msg[MSG_STATUS] = ns.SEND_SENT end
+				end
 			end
 		end
 	end
@@ -358,7 +363,9 @@ function CM.AddMessage(id, direction, text, kind, timestamp, status, opts)
 
 	History.Append(conv, msg)
 
-	conv.lastActivity = msg[MSG_TS]
+	-- Never backwards: a message held back during an arena comes in stamped with
+	-- when it was sent, which can be before the newest one already here.
+	conv.lastActivity = math.max(conv.lastActivity or 0, msg[MSG_TS])
 	orderDirty = true
 
 	if direction == ns.DIR_IN then
@@ -443,8 +450,8 @@ function CM.QuoteOf(conv, msg)
 	local Text = ns.Text
 	-- Plain words: a link keeps its visible name, colours and pictures go.
 	local plain = CM.MessageText(msg) or ""
-	plain = plain:gsub("|H.-|h(.-)|h", "%1"):gsub("|c%x%x%x%x%x%x%x%x", "")
-		:gsub("|r", ""):gsub("|T.-|t", ""):gsub("|A.-|a", ""):gsub("%s+", " ")
+	plain = Text.StripColors((plain:gsub("|H.-|h(.-)|h", "%1")))
+	plain = plain:gsub("|T.-|t", ""):gsub("|A.-|a", ""):gsub("%s+", " ")
 	plain = Text.Trim(plain)
 	if plain == "" then return nil end
 	if Text.Len(plain) > QUOTE_MAX_CHARS then
@@ -731,7 +738,8 @@ function CM.SendMessage(id, text, opts)
 		local part = parts[i]
 		local ok
 		if conv.isGroup then
-			-- Confirmed by its own echo, which arrives as the group's message.
+			-- Confirmed by its own echo, which arrives as the group's message; the
+			-- pending queue only ends the wait when none comes.
 			ok = ns.GroupChat.Send(conv, part)
 		elseif conv.isBN then
 			local accountID = conv.bnetAccountID or Compat.ResolveBNAccountID(conv.battleTag)
@@ -752,7 +760,7 @@ function CM.SendMessage(id, text, opts)
 			-- pending to sent, or the "no player named" error marks it failed.
 			local msg = CM.AddMessage(conv.id, ns.DIR_OUT, part, kind, nil, ns.SEND_PENDING,
 				i == 1 and opts and opts.reply and { reply = opts.reply } or nil)
-			if not conv.isGroup then ns.ChatEvents.RegisterPending(conv.id, part, msg) end
+			ns.ChatEvents.RegisterPending(conv.id, part, msg)
 		else
 			CM.AddMessage(conv.id, ns.DIR_OUT, part, kind, nil, ns.SEND_FAILED,
 				i == 1 and opts and opts.reply and { reply = opts.reply } or nil)
@@ -794,7 +802,9 @@ function CM.ResendMessage(conv, msg)
 	if not conv or not CM.CanResend(msg) then return false end
 	if sendingRefused() then return false end
 	if not removeMessage(conv, msg) then return false end
-	return CM.SendMessage(conv.id, msg[MSG_TEXT])
+	-- What it was an answer to goes with it.
+	local reply = CM.ReplyOf(msg)
+	return CM.SendMessage(conv.id, msg[MSG_TEXT], reply and { reply = reply } or nil)
 end
 
 -- Deletes one message from this side of the conversation. Only this side: a

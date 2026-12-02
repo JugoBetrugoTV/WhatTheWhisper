@@ -239,7 +239,7 @@ function Input.New(parent, opts)
 		lastText = newText
 		updatePlaceholder()
 		applyHeight(newText)
-		if opts.onChange then ns.Guard("Input.onChange", opts.onChange, newText) end
+		if opts.onChange then ns.Guard("Input.onChange", opts.onChange, newText, userInput) end
 	end)
 
 	if not opts.multiline then

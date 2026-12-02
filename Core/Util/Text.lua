@@ -165,7 +165,7 @@ function Text.SafeByteLimit(s, limit)
 
 	local out = sub(s, 1, safeEnd)
 	-- Close any colour still open, so the truncation cannot tint what follows.
-	local opens = select(2, gsub(out, "|c%x%x%x%x%x%x%x%x", ""))
+	local opens = Text.CountColors(out)
 	local closes = select(2, gsub(out, "|r", ""))
 	for _ = 1, opens - closes do out = out .. "|r" end
 	return out, true
@@ -174,6 +174,32 @@ end
 --------------------------------------------------------------------------------
 -- WoW escape sequences
 --------------------------------------------------------------------------------
+
+-- The length of the colour escape that starts at byte `i`, or nil when what is
+-- there is not a whole one. Two forms: "|cffRRGGBB", ten bytes, and the named one
+-- Retail writes its item links with, "|cnIQ4:", which ends at its colon. Taking
+-- ten bytes of the second as well swallowed the start of the link behind it.
+local function colorLength(s, i)
+	if sub(s, i + 2, i + 2) == "n" then
+		local _, last = find(s, "^|cn[%w_]+:", i)
+		return last and (last - i + 1) or nil
+	end
+	return 10
+end
+
+-- The text without its colour codes, in either form.
+function Text.StripColors(s)
+	s = gsub(s, "|c%x%x%x%x%x%x%x%x", "")
+	s = gsub(s, "|cn[%w_]+:", "")
+	return (gsub(s, "|r", ""))
+end
+
+-- How many colours are opened in it.
+function Text.CountColors(s)
+	local _, plain = gsub(s, "|c%x%x%x%x%x%x%x%x", "")
+	local _, named = gsub(s, "|cn[%w_]+:", "")
+	return plain + named
+end
 
 -- Walks a string and hands every run to one of two callbacks:
 --   onText(str)                        plain, safe to transform
@@ -199,10 +225,15 @@ function Text.Walk(s, onText, onEscape)
 				i = i + 2
 				plainStart = i
 			elseif nxt == "c" then
-				flush(i - 1)
-				onEscape(sub(s, i, i + 9), "color")
-				i = i + 10
-				plainStart = i
+				local length = colorLength(s, i)
+				if length then
+					flush(i - 1)
+					onEscape(sub(s, i, i + length - 1), "color")
+					i = i + length
+					plainStart = i
+				else
+					i = i + 2
+				end
 			elseif nxt == "r" then
 				flush(i - 1)
 				onEscape("|r", "reset")
@@ -277,7 +308,7 @@ function Text.Strip(s)
 		function(chunk) out[#out + 1] = chunk end,
 		function(_, kind, _, display)
 			if kind == "link" and display then
-				out[#out + 1] = (gsub(display, "|c%x%x%x%x%x%x%x%x", ""))
+				out[#out + 1] = Text.StripColors(display)
 			elseif kind == "escape" then
 				out[#out + 1] = "|"
 			end
@@ -313,14 +344,41 @@ function Text.SplitForSend(s, maxBytes)
 
 	twipe(atoms)
 	-- Build a list of indivisible atoms: escape sequences, words, whitespace.
+	--
+	-- A link is sent as its colour, the link and the reset, and the server refuses
+	-- a link without its colour, so the three are one atom: `open` holds them
+	-- until the reset arrives.
+	local open
+	local function closeOpen()
+		if open then
+			atoms[#atoms + 1] = open
+			open = nil
+		end
+	end
 	Text.Walk(s,
 		function(chunk)
+			closeOpen()
+			-- The space in front belongs to the text too: after a link it is what
+			-- keeps the next word off it.
+			local lead = string.match(chunk, "^%s+")
+			if lead then atoms[#atoms + 1] = lead end
 			for piece in string.gmatch(chunk, "%S+%s*") do
 				atoms[#atoms + 1] = piece
 			end
-			if find(chunk, "^%s+$") then atoms[#atoms + 1] = chunk end
 		end,
-		function(chunk) atoms[#atoms + 1] = chunk end)
+		function(chunk, kind)
+			if kind == "color" then
+				closeOpen()
+				open = chunk
+			elseif open and (kind == "link" or kind == "reset") then
+				open = open .. chunk
+				if kind == "reset" then closeOpen() end
+			else
+				closeOpen()
+				atoms[#atoms + 1] = chunk
+			end
+		end)
+	closeOpen()
 
 	local current = ""
 	for i = 1, #atoms do
@@ -328,6 +386,7 @@ function Text.SplitForSend(s, maxBytes)
 		if len(atom) > maxBytes then
 			-- A single atom too long for one message (a pathological word or a
 			-- giant link): hard-split it on character boundaries.
+			current = Text.Trim(current)
 			if current ~= "" then result[#result + 1] = current; current = "" end
 			local j, l = 1, len(atom)
 			while j <= l do
@@ -342,7 +401,8 @@ function Text.SplitForSend(s, maxBytes)
 				j = take
 			end
 		elseif len(current) + len(atom) > maxBytes then
-			result[#result + 1] = Text.Trim(current)
+			local piece = Text.Trim(current)
+			if piece ~= "" then result[#result + 1] = piece end
 			current = atom
 		else
 			current = current .. atom
@@ -419,7 +479,7 @@ function Text.TruncateVisible(s, maxChars)
 		local piece = pieces[i]
 		if piece == "|r" then
 			colourDepth = math.max(0, colourDepth - 1)
-		elseif sub(piece, 1, 2) == "|c" and #piece == 10 then
+		elseif sub(piece, 1, 2) == "|c" then
 			colourDepth = colourDepth + 1
 		end
 	end
@@ -495,4 +555,31 @@ function Text.Contains(haystack, needle)
 	if not needle or needle == "" then return true end
 	if not haystack then return false end
 	return find(Text.Fold(haystack), Text.Fold(needle), 1, true) ~= nil
+end
+
+-- Whether the character starting at byte `i` is part of a word: an ASCII letter
+-- or digit, or a letter of the Latin, Greek and Cyrillic blocks.
+local function wordCharAt(s, i)
+	local b = byte(s, i)
+	if not b then return false end
+	if b < 0x80 then return find(string.char(b), "%w") ~= nil end
+	return b >= 0xC3 and b <= 0xD4
+end
+
+-- Contains, but as a word of its own: "Ana" is in "hi ana!" and not in "banana".
+-- Scripts written without spaces have no such edges to look for, and there it is
+-- plain containment.
+function Text.ContainsWord(haystack, word)
+	if not haystack or not word or word == "" then return false end
+	haystack, word = Text.Fold(haystack), Text.Fold(word)
+	local anywhere = byte(word, 1) >= 0xE0
+	local from = 1
+	while true do
+		local s, e = find(haystack, word, from, true)
+		if not s then return false end
+		if anywhere then return true end
+		local before = s > 1 and wordCharAt(haystack, Text.ByteFloor(haystack, s - 1))
+		if not before and not wordCharAt(haystack, e + 1) then return true end
+		from = s + 1
+	end
 end

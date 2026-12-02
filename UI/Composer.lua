@@ -90,7 +90,7 @@ function Composer.New(parent, opts)
 		insetRight = ns.SZ.SEND_BTN,
 		onEnter = function() c:Submit() end,
 		onFocus = function(focused) if focused then lastFocused = c end end,
-		onChange = function(value) c:OnTextChanged(value) end,
+		onChange = function(value, typed) c:OnTextChanged(value, typed) end,
 		onResize = function() c:Relayout() end,
 		onEscape = function()
 			if ns.UI then ns.UI.OnComposerEscape() end
@@ -294,15 +294,20 @@ function C:SetConversation(conv)
 	self:SetShown(conv ~= nil)
 end
 
-function C:OnTextChanged(value)
+-- `typed` is whether the player did it at the keyboard, as opposed to the field
+-- being filled from here.
+function C:OnTextChanged(value, typed)
 	value = value or ""
 	-- Typing over a recalled message makes it the player's own again.
 	if self.recall and value ~= self.recall.text then self.recall = nil end
 	local trimmed = Text.Trim(value)
 	self.send:SetActive(trimmed ~= "" and self.conv ~= nil)
-	-- Not for a recalled message: that is the field showing history, not
-	-- somebody writing.
-	if self.conv and ns.Comm then ns.Comm.NoteTyping(self.conv, trimmed ~= "" and not self.recall) end
+	-- Only for what is typed. A recalled message is the field showing history, and
+	-- a draft put back when its thread is opened is not somebody writing: the other
+	-- side was told "typing..." whenever the player merely looked at the thread.
+	if self.conv and ns.Comm and (typed or trimmed == "") then
+		ns.Comm.NoteTyping(self.conv, trimmed ~= "" and not self.recall)
+	end
 	if self.conv then
 		ns.ConversationManager.SetDraft(self.conv.id, value)
 	end

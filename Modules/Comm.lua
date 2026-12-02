@@ -36,6 +36,7 @@ local peers = {}       -- id -> true: they run it (this session)
 local helloSent = {}   -- id -> true: we said hello (this session)
 local typingSentAt = {} -- id -> GetTime() of the last "typing" we sent
 local seenSentAt = {}  -- id -> GetTime() of the last "Seen" we sent
+local lastSentAt = {}  -- id -> GetTime() of the last anything we sent
 
 local function enabled(key)
 	return ns.Setting("comm.enabled") ~= false and (key == nil or ns.Setting(key) ~= false)
@@ -49,13 +50,34 @@ local function fingerprint(text)
 	for i = 1, #text do
 		h = (h * 33 + text:byte(i)) % 4294967296
 	end
-	return ("%08x"):format(h)
+	-- In two halves: a number past 2^31 is not one every client's %x accepts.
+	return ("%04x%04x"):format(math.floor(h / 65536), h % 65536)
 end
 Comm.Fingerprint = fingerprint
 
 local function send(id, payload)
 	if not id or Compat.IsBattleNet(id) then return false end
-	return Compat.SendAddonWhisper(PREFIX, payload, id)
+	local sent = Compat.SendAddonWhisper(PREFIX, payload, id)
+	if sent then lastSentAt[id] = GetTime() end
+	return sent
+end
+
+-- How long the server may take to say that nobody of that name is there.
+local ANSWER_SECONDS = 3
+
+-- Whether something of this module's own went to them a moment ago, and a "no
+-- player named" line may therefore be the answer to that and not to a whisper.
+function Comm.SentRecently(id)
+	local at = id and lastSentAt[id]
+	return at ~= nil and GetTime() - at <= ANSWER_SECONDS
+end
+
+-- The server says they are not there. Nothing more goes to them until they show
+-- up again, and then the two sides say hello afresh. When something last went to
+-- them is kept: two messages sent close together are answered twice.
+function Comm.NoteGone(id)
+	if not id then return end
+	peers[id], helloSent[id], typingSentAt[id], seenSentAt[id] = nil, nil, nil, nil
 end
 
 function Comm.IsPeer(id)

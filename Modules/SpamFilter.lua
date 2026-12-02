@@ -123,7 +123,7 @@ function SpamFilter.IsChannelSpam(text)
 		if links >= LINK_SPAM_LINKS or find(text, THUNDERFURY, 1, true) then return true end
 	end
 
-	local plain = lower((gsub(gsub(text, "|H.-|h(.-)|h", "%1"), "|c%x%x%x%x%x%x%x%x", "")))
+	local plain = lower(ns.Text.StripColors((gsub(text, "|H.-|h(.-)|h", "%1"))))
 	if ruleOn("links") and find(plain, "%f[%a]anal%s*%[") then return true end
 
 	for name, rule in pairs(CHANNEL_RULES) do
