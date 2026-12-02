@@ -5,9 +5,10 @@ notifications. Runs on Retail, Mists, TBC, Vanilla and World of Warcraft: Foreve
 
 ## Download
 
-WhatTheWhisper is distributed on **[Wago Addons](https://addons.wago.io)** (install and update it with
-the Wago app), in **[WowUp](https://wowup.io)** (Get Addons, via the WowUp Hub) and as a zip on the
-**GitHub releases page** of this repository.
+WhatTheWhisper is distributed on
+**[Wago Addons: What the Whisper](https://addons.wago.io/addons/what-the-whisper)** (install and update
+it with the Wago app), in **[WowUp](https://wowup.io)** (Get Addons, via the WowUp Hub) and as a zip on
+the **GitHub releases page** of this repository.
 
 Manual install:
 
